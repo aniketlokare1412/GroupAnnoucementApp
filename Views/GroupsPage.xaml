@@ -216,7 +216,7 @@
                 </RefreshView>
 
                 <!-- Communities / Super communities list (same card style as groups) -->
-                <RefreshView Command="{Binding RefreshCommand}" IsRefreshing="{Binding IsRefreshing}" IsVisible="{Binding IsNotGroupsMode}">
+                <RefreshView Command="{Binding RefreshCommand}" IsRefreshing="{Binding IsRefreshingOther}" IsVisible="{Binding IsNotGroupsMode}">
                     <CollectionView
                         ItemsSource="{Binding Communities}"
                         SelectionMode="None"

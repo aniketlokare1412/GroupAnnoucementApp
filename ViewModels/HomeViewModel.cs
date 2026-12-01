@@ -992,6 +992,13 @@ public partial class HomeViewModel : BaseViewModel
         return _navigation.GoToAsync(Routes.AdminUsers);
     }
 
+    // Admin: the list of every planned Shut Down, to cancel one or all of them.
+    [RelayCommand]
+    private async Task OpenShutDownsAsync()
+    {
+        await _navigation.GoToAsync(Routes.ShutDowns);
+    }
+
     [RelayCommand]
     private async Task OpenAdminRequestsAsync()
     {

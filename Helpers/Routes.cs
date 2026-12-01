@@ -42,6 +42,9 @@ public static class Routes
     // Admin: people who asked to become administrators. Opened from Home.
     public const string AdminRequests = "adminrequests";
 
+    // Admin: every planned Shut Down in one list, cancel one or all. Opened from Home.
+    public const string ShutDowns = "shutdowns";
+
     // A member fills in their details and sends the request to become an admin. Opened from Account.
     public const string AdminRequestForm = "adminrequestform";
 

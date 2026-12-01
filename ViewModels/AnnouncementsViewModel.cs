@@ -79,6 +79,8 @@ public partial class AnnouncementsViewModel : BaseViewModel
     private bool _isRefreshing;
 
     private readonly IAudiencePickerService _audiencePicker;
+    private readonly IAdminStatsWatcher _statsWatcher;
+    private bool _watching;
 
     public AnnouncementsViewModel(
         INavigationService navigation,
@@ -91,8 +93,10 @@ public partial class AnnouncementsViewModel : BaseViewModel
         IAttachmentService attachments,
         IPanicService panicService,
         IOutageService outageService,
-        IAudiencePickerService audiencePicker)
+        IAudiencePickerService audiencePicker,
+        IAdminStatsWatcher statsWatcher)
     {
+        _statsWatcher = statsWatcher;
         _audiencePicker = audiencePicker;
         _outageService = outageService;
         _panicService = panicService;
@@ -169,6 +173,95 @@ public partial class AnnouncementsViewModel : BaseViewModel
         {
             IsBusy = false;
             ShowLoading = false;
+        }
+    }
+
+    // The newest message that is still open (not deleted, not completed): the live stats numbers belong to it.
+    private string NewestOpenId()
+    {
+        for (int i = 0; i < _loaded.Count; i++)
+        {
+            if (_loaded[i].IsActive && _loaded[i].Status != AnnouncementStatus.Completed)
+            {
+                return _loaded[i].Id;
+            }
+        }
+
+        return string.Empty;
+    }
+
+    // Admin: while this page is open the panic numbers follow the live stats (no reads, no need to leave and come back).
+    public async Task StartLiveAsync()
+    {
+        if (!IsAdminView || string.IsNullOrEmpty(GroupId) || _watching)
+        {
+            return;
+        }
+
+        _watching = true;
+        _statsWatcher.Changed += OnStatsChanged;
+
+        try
+        {
+            await _statsWatcher.EnsureStartedAsync();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine("ANNOUNCEMENTS LIVE START ERROR: " + ex);
+        }
+
+        ApplyLiveStats();
+    }
+
+    public void StopLive()
+    {
+        if (!_watching)
+        {
+            return;
+        }
+
+        _watching = false;
+        _statsWatcher.Changed -= OnStatsChanged;
+    }
+
+    // Listener callbacks arrive on any thread.
+    private void OnStatsChanged()
+    {
+        MainThread.BeginInvokeOnMainThread(ApplyLiveStats);
+    }
+
+    private void ApplyLiveStats()
+    {
+        if (!_watching || string.IsNullOrEmpty(GroupId))
+        {
+            return;
+        }
+
+        Dictionary<string, GroupActivity> snapshot = _statsWatcher.Snapshot();
+        GroupActivity? activity;
+        if (!snapshot.TryGetValue(GroupId, out activity))
+        {
+            return;
+        }
+
+        // The red line for the 5-minute notice.
+        HasNoticePanics = activity.NoticePanicCount > 0;
+        NoticePanicText = activity.NoticePanicCount > 0
+            ? "Panic reports on the 5-minute notice: " + activity.NoticePanicCount + " (made after the work was completed or its time was up)"
+            : string.Empty;
+
+        // The newest open message: its own reports.
+        if (activity.HasAnnouncement && !activity.IsCompleted)
+        {
+            string openId = NewestOpenId();
+            foreach (AnnouncementListItem item in Items)
+            {
+                if (item.Id == openId && item.Extras != null)
+                {
+                    item.Extras.SetPanicCount(activity.AnnouncementPanicCount);
+                    break;
+                }
+            }
         }
     }
 

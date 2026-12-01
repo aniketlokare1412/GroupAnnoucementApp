@@ -109,6 +109,10 @@ public partial class GroupsViewModel : BaseViewModel
     [ObservableProperty]
     private bool _isRefreshing;
 
+    // The AB Switches / Feeders list has its own pull-to-refresh control (two controls must not share one flag).
+    [ObservableProperty]
+    private bool _isRefreshingOther;
+
     private readonly IAudiencePickerService _audiencePicker;
 
     public GroupsViewModel(
@@ -209,7 +213,15 @@ public partial class GroupsViewModel : BaseViewModel
             _panicCounts = await _panicService.GetLatestCountsAsync(groupIds);
             await LoadCommunityDataAsync();
             _hasLoaded = true;
-            ApplyFilter();
+
+            // The list is bound to the screen: it is only ever changed on the UI thread.
+            await MainThread.InvokeOnMainThreadAsync(() => ApplyFilter());
+        }
+        catch (Exception ex)
+        {
+            // Never let a failed refresh close the app.
+            System.Diagnostics.Debug.WriteLine("GROUPS LOAD ERROR: " + ex);
+            ErrorMessage = "We could not refresh the list. Please try again.";
         }
         finally
         {
@@ -221,14 +233,32 @@ public partial class GroupsViewModel : BaseViewModel
     [RelayCommand]
     private async Task RefreshAsync()
     {
-        IsRefreshing = true;
+        // Only the pull-to-refresh control that is on screen spins.
+        if (IsGroupsMode)
+        {
+            IsRefreshing = true;
+        }
+        else
+        {
+            IsRefreshingOther = true;
+        }
+
         try
         {
             await LoadAsync();
         }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine("GROUPS REFRESH ERROR: " + ex);
+            ErrorMessage = "We could not refresh the list. Please try again.";
+        }
         finally
         {
-            IsRefreshing = false;
+            await MainThread.InvokeOnMainThreadAsync(() =>
+            {
+                IsRefreshing = false;
+                IsRefreshingOther = false;
+            });
         }
     }
 

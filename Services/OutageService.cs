@@ -69,6 +69,38 @@ public class OutageService : IOutageService
         }
     }
 
+    public async Task<OperationResult<List<Outage>>> GetScheduledAsync()
+    {
+        if (!_session.IsAdmin)
+        {
+            return OperationResult<List<Outage>>.Fail("Only administrators can see the planned Shut Downs.");
+        }
+
+        try
+        {
+            List<Outage> all = await ServiceHelper.WithTimeoutAsync(_outageRepository.GetScheduledAsync());
+            long nowMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+
+            // Only the ones that are not over yet, soonest first.
+            List<Outage> planned = new List<Outage>();
+            for (int i = 0; i < all.Count; i++)
+            {
+                if (all[i].EndMs > nowMs)
+                {
+                    planned.Add(all[i]);
+                }
+            }
+
+            planned.Sort((a, b) => a.StartMs.CompareTo(b.StartMs));
+            return OperationResult<List<Outage>>.Success(planned);
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine("LOAD PLANNED OUTAGES ERROR: " + ex);
+            return OperationResult<List<Outage>>.Fail(ServiceHelper.MapError(ex, "We could not load the planned Shut Downs."));
+        }
+    }
+
     public async Task<OperationResult> CancelAsync(string groupId)
     {
         if (!_session.IsAdmin)
