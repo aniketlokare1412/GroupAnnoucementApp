@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:GroupAnnouncementApp.ViewModels"
+    xmlns:controls="clr-namespace:GroupAnnouncementApp.Controls"
+    x:Class="GroupAnnouncementApp.Views.ShutDownsPage"
+    x:DataType="vm:ShutDownsViewModel"
+    Title="Cancel Shut Downs">
+
+    <!-- Admin: every DTC that has a planned Shut Down. Cancel one, or all of them at once. -->
+    <Grid>
+
+        <Grid RowDefinitions="Auto,Auto,*">
+
+            <Border Grid.Row="0" Style="{StaticResource ErrorBanner}" IsVisible="{Binding HasError}" Margin="16,12,16,0">
+                <Label Style="{StaticResource ErrorBannerText}" Text="{Binding ErrorMessage}" />
+            </Border>
+
+            <VerticalStackLayout Grid.Row="1" Spacing="8" Padding="16,12,16,0" IsVisible="{Binding HasItems}">
+                <Label Style="{StaticResource Caption}" Text="{Binding SummaryText}" />
+                <Button
+                    Style="{StaticResource PillDangerSolid}"
+                    Text="Cancel all Shut Downs"
+                    Command="{Binding CancelAllCommand}"
+                    IsEnabled="{Binding IsNotBusy}"
+                    HorizontalOptions="Fill"
+                    SemanticProperties.Hint="Cancels the planned Shut Down of every DTC in this list" />
+                <Label Style="{StaticResource Caption}" Text="{Binding ProgressText}" HorizontalOptions="Center" />
+            </VerticalStackLayout>
+
+            <Grid Grid.Row="2">
+
+                <RefreshView IsRefreshing="{Binding IsRefreshing}" Command="{Binding RefreshCommand}">
+                    <CollectionView ItemsSource="{Binding Items}" SelectionMode="None" Margin="16,12,16,0">
+                        <CollectionView.ItemsLayout>
+                            <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
+                        </CollectionView.ItemsLayout>
+
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ShutDownItem">
+                                <Border Style="{StaticResource RowCard}">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                        <VerticalStackLayout Grid.Column="0" Spacing="2" VerticalOptions="Center">
+                                            <Label Style="{StaticResource CardTitle}" Text="{Binding DtcName}" LineBreakMode="TailTruncation" MaxLines="1" />
+                                            <Label Style="{StaticResource Caption}" Text="{Binding WhenText}" />
+                                            <Label Style="{StaticResource Caption}" Text="{Binding ShownText}" />
+                                        </VerticalStackLayout>
+                                        <Button
+                                            Grid.Column="1"
+                                            Style="{StaticResource PillDanger}"
+                                            Text="Cancel"
+                                            Command="{Binding CancelCommand}"
+                                            VerticalOptions="Center"
+                                            SemanticProperties.Description="{Binding CancelLabel}" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+
+                        <CollectionView.Footer>
+                            <Grid HeightRequest="12" />
+                        </CollectionView.Footer>
+
+                        <CollectionView.EmptyView>
+                            <VerticalStackLayout
+                                x:DataType="vm:ShutDownsViewModel"
+                                IsVisible="{Binding HasNoItems}"
+                                Spacing="8"
+                                Padding="0,40,0,0"
+                                HorizontalOptions="Center">
+                                <Border Style="{StaticResource EmptyIconTile}">
+                                    <Label Style="{StaticResource EmojiIcon}" FontSize="27" AutomationProperties.IsInAccessibleTree="False" Text="&#x2705;" />
+                                </Border>
+                                <Label Style="{StaticResource CardTitle}" Text="No planned Shut Downs" HorizontalOptions="Center" />
+                                <Label
+                                    Style="{StaticResource Caption}"
+                                    Text="When you plan a Shut Down for a DTC it is listed here."
+                                    HorizontalTextAlignment="Center" />
+                            </VerticalStackLayout>
+                        </CollectionView.EmptyView>
+                    </CollectionView>
+                </RefreshView>
+
+                <controls:SkeletonList Kind="Row" IsVisible="{Binding ShowLoading}" VerticalOptions="Start" Margin="16,12,16,0" />
+
+            </Grid>
+        </Grid>
+
+        <controls:ToastView x:Name="Toast" />
+    </Grid>
+</ContentPage>

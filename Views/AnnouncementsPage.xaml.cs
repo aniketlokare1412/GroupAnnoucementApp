@@ -21,10 +21,12 @@ public partial class AnnouncementsPage : ContentPage
         base.OnAppearing();
         Toast.Attach(_toasts);
         await _viewModel.LoadAsync();
+        await _viewModel.StartLiveAsync();
     }
 
     protected override void OnDisappearing()
     {
+        _viewModel.StopLive();
         Toast.Detach();
         base.OnDisappearing();
     }

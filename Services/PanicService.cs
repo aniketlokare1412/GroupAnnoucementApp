@@ -152,7 +152,8 @@ public class PanicService : IPanicService
         Dictionary<string, int> counts = new Dictionary<string, int>();
         for (int i = 0; i < groupIds.Count; i++)
         {
-            counts[groupIds[i]] = activity[groupIds[i]].PanicCount;
+            GroupActivity? found;
+            counts[groupIds[i]] = activity.TryGetValue(groupIds[i], out found) ? found.PanicCount : 0;
         }
 
         return counts;
@@ -204,13 +205,54 @@ public class PanicService : IPanicService
             Dictionary<string, GroupActivity> computed = await GetLatestActivityOldWayAsync(missing);
             for (int i = 0; i < missing.Count; i++)
             {
-                result[missing[i]] = computed[missing[i]];
-                _repaired[missing[i]] = computed[missing[i]];
-                _ = _statsService.RepairGroupAsync(missing[i]);
+                GroupActivity? value;
+                if (!computed.TryGetValue(missing[i], out value))
+                {
+                    value = new GroupActivity();
+                }
+
+                result[missing[i]] = value;
+                _repaired[missing[i]] = value;
             }
+
+            // The stats documents are created in the background, one DTC at a time (never hundreds at once).
+            _ = RepairInBackgroundAsync(missing);
         }
 
         return result;
+    }
+
+    private readonly HashSet<string> _repairing = new HashSet<string>();
+
+    private async Task RepairInBackgroundAsync(List<string> groupIds)
+    {
+        for (int i = 0; i < groupIds.Count; i++)
+        {
+            string groupId = groupIds[i];
+            lock (_repairing)
+            {
+                if (!_repairing.Add(groupId))
+                {
+                    continue;
+                }
+            }
+
+            try
+            {
+                await _statsService.RepairGroupAsync(groupId);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine("STATS REPAIR ERROR: " + ex);
+            }
+            finally
+            {
+                lock (_repairing)
+                {
+                    _repairing.Remove(groupId);
+                }
+            }
+        }
     }
 
     private async Task<Dictionary<string, GroupActivity>> GetLatestActivityOldWayAsync(List<string> groupIds)

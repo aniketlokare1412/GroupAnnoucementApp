@@ -244,33 +244,54 @@
                         <!-- Quick actions: colour emoji buttons with a caption; New post is the solid one -->
                         <VerticalStackLayout Spacing="8">
                             <Label Style="{StaticResource SectionLabel}" Text="Quick actions" />
-                            <HorizontalStackLayout Spacing="18">
-                                <VerticalStackLayout Spacing="4" WidthRequest="68">
+                            <HorizontalStackLayout Spacing="8" VerticalOptions="Start">
+                                <VerticalStackLayout Spacing="4" WidthRequest="76" VerticalOptions="Start">
                                     <Button
                                         Style="{StaticResource QuickActionBlue}"
                                         Text="&#x1F465;"
                                         Command="{Binding NewGroupCommand}"
                                         SemanticProperties.Description="New DTC"
                                         SemanticProperties.Hint="Create a DTC" />
-                                    <Label Style="{StaticResource QuickActionLabel}" Text="New DTC" />
+                                    <Label Style="{StaticResource QuickActionLabel}" Text="New DTC" MaxLines="2" LineBreakMode="WordWrap" HeightRequest="36" VerticalTextAlignment="Start" />
                                 </VerticalStackLayout>
-                                <VerticalStackLayout Spacing="4" WidthRequest="68">
+                                <VerticalStackLayout Spacing="4" WidthRequest="76" VerticalOptions="Start">
                                     <Button
                                         Style="{StaticResource QuickActionTeal}"
                                         Text="&#x1F4E2;"
                                         Command="{Binding NewPostCommand}"
                                         SemanticProperties.Description="New post"
                                         SemanticProperties.Hint="Write an announcement for one or more DTCs" />
-                                    <Label Style="{StaticResource QuickActionLabel}" Text="New post" />
+                                    <Label Style="{StaticResource QuickActionLabel}" Text="New post" MaxLines="2" LineBreakMode="WordWrap" HeightRequest="36" VerticalTextAlignment="Start" />
                                 </VerticalStackLayout>
-                                <VerticalStackLayout Spacing="4" WidthRequest="68">
-                                    <Button
-                                        Style="{StaticResource QuickActionCoral}"
-                                        Text="&#x26A1;"
-                                        Command="{Binding NewOutageCommand}"
+                                <VerticalStackLayout Spacing="4" WidthRequest="76" VerticalOptions="Start">
+                                    <Border
+                                        StrokeThickness="0"
+                                        StrokeShape="Ellipse"
+                                        WidthRequest="46"
+                                        HeightRequest="46"
+                                        Padding="0"
+                                        BackgroundColor="#12254A"
+                                        HorizontalOptions="Center"
                                         SemanticProperties.Description="Plan a Shut Down"
-                                        SemanticProperties.Hint="Schedule a planned Shut Down message for one or more DTCs" />
-                                    <Label Style="{StaticResource QuickActionLabel}" Text="Shut Down" />
+                                        SemanticProperties.Hint="Schedule a planned Shut Down message for one or more DTCs">
+                                        <Border.Shadow>
+                                            <Shadow Brush="#12254A" Opacity="0.22" Radius="10" Offset="0,4" />
+                                        </Border.Shadow>
+                                        <Border.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding NewOutageCommand}" />
+                                        </Border.GestureRecognizers>
+                                        <Image Source="shutdown_icon.png" Aspect="AspectFill" WidthRequest="46" HeightRequest="46" AutomationProperties.IsInAccessibleTree="False" />
+                                    </Border>
+                                    <Label Style="{StaticResource QuickActionLabel}" Text="Shut Down" MaxLines="2" LineBreakMode="WordWrap" HeightRequest="36" VerticalTextAlignment="Start" />
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Spacing="4" WidthRequest="76" VerticalOptions="Start">
+                                    <Button
+                                        Style="{StaticResource QuickActionBlue}"
+                                        Text="&#x1F6D1;"
+                                        Command="{Binding OpenShutDownsCommand}"
+                                        SemanticProperties.Description="Cancel Shut Downs"
+                                        SemanticProperties.Hint="See every planned Shut Down and cancel one or all of them" />
+                                    <Label Style="{StaticResource QuickActionLabel}" Text="Cancel Shut Downs" MaxLines="2" LineBreakMode="WordWrap" HeightRequest="36" VerticalTextAlignment="Start" />
                                 </VerticalStackLayout>
                             </HorizontalStackLayout>
                         </VerticalStackLayout>

@@ -9,6 +9,9 @@ public interface IOutageService
     // Admin: schedules an outage for ONE group (the page calls this for each selected group).
     Task<OperationResult> ScheduleAsync(string groupId, DateTimeOffset start, DateTimeOffset end, DateTimeOffset publishAt);
 
+    // Admin: every planned Shut Down of every DTC that is not over yet (one query), soonest first.
+    Task<OperationResult<List<Outage>>> GetScheduledAsync();
+
     // Admin: cancels a scheduled outage that is not over yet.
     Task<OperationResult> CancelAsync(string groupId);
 

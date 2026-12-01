@@ -137,6 +137,7 @@ public static class MauiProgram
         services.AddTransient<AnnouncementEditViewModel>();
         services.AddTransient<AdminRequestsViewModel>();
         services.AddTransient<AdminRequestFormViewModel>();
+        services.AddTransient<ShutDownsViewModel>();
         services.AddTransient<SetPasswordViewModel>();
         services.AddTransient<OutageEditViewModel>();
     }
@@ -163,6 +164,7 @@ public static class MauiProgram
         services.AddTransient<AnnouncementEditPage>();
         services.AddTransient<AdminRequestsPage>();
         services.AddTransient<AdminRequestFormPage>();
+        services.AddTransient<ShutDownsPage>();
         services.AddTransient<SetPasswordPage>();
         services.AddTransient<OutageEditPage>();
     }

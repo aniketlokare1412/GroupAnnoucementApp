@@ -29,6 +29,25 @@ public class OutageRepository : IOutageRepository
         return snapshot.Data;
     }
 
+    public async Task<List<Outage>> GetScheduledAsync()
+    {
+        IQuery query = _firestore.GetCollectionGroup("outages").WhereEqualsTo("status", "Scheduled");
+        IQuerySnapshot<Outage> snapshot = await query.GetDocumentsAsync<Outage>();
+        FirestoreMeter.Read("Outage.GetScheduledAsync", snapshot.Documents.Count());
+
+        List<Outage> outages = new List<Outage>();
+        foreach (IDocumentSnapshot<Outage> document in snapshot.Documents)
+        {
+            Outage? outage = document.Data;
+            if (outage != null && !string.IsNullOrEmpty(outage.GroupId))
+            {
+                outages.Add(outage);
+            }
+        }
+
+        return outages;
+    }
+
     public Task CancelAsync(string groupId, long cancelledAtMs)
     {
         IDocumentReference document = _firestore.GetDocument(PathFor(groupId));

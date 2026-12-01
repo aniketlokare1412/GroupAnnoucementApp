@@ -273,6 +273,20 @@ public sealed class AnnouncementExtras : ObservableObject
         get { return _isAdmin && !_isCompleted; }
     }
 
+    // Admin: the live number from the stats listener (no read), so the count moves while the page is open.
+    public void SetPanicCount(int count)
+    {
+        if (_panicCount == count)
+        {
+            return;
+        }
+
+        _panicCount = count;
+        OnPropertyChanged(nameof(PanicCountText));
+        OnPropertyChanged(nameof(HasPanic));
+        OnPropertyChanged(nameof(HasNoPanic));
+    }
+
     public string PanicCountText
     {
         get { return "Panic reports: " + _panicCount; }

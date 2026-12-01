@@ -182,6 +182,9 @@
 		<MauiXaml Update="Views\SetPasswordPage.xaml">
 			<Generator>MSBuild:Compile</Generator>
 		</MauiXaml>
+		<MauiXaml Update="Views\ShutDownsPage.xaml">
+		  <Generator>MSBuild:Compile</Generator>
+		</MauiXaml>
 		<MauiXaml Update="Views\StructurePage.xaml">
 			<Generator>MSBuild:Compile</Generator>
 		</MauiXaml>
