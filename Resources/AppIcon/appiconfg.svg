@@ -14,6 +14,9 @@
 <rect x="36" y="59" width="20" height="14" rx="3" fill="#E8F1FF"/>
 <line x1="36" y1="64" x2="56" y2="64" stroke="#12254A" stroke-width="1.5"/>
 <line x1="36" y1="69" x2="56" y2="69" stroke="#12254A" stroke-width="1.5"/>
-<polygon points="51,27 40,43 46,43 42,55 55,38 48,38 53,27" fill="#12254A"/>
+<rect x="31" y="36" width="6" height="10" rx="1.5" fill="#12254A"/>
+<polygon points="37,37 54,27 54,53 37,45" fill="#12254A"/>
+<rect x="52" y="26" width="4" height="28" rx="1.5" fill="#12254A"/>
+<rect x="40" y="46" width="5" height="10" rx="1.5" fill="#12254A"/>
   </g>
 </svg>

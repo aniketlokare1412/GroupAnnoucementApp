@@ -264,30 +264,18 @@
                                     <Label Style="{StaticResource QuickActionLabel}" Text="New post" MaxLines="2" LineBreakMode="WordWrap" HeightRequest="36" VerticalTextAlignment="Start" />
                                 </VerticalStackLayout>
                                 <VerticalStackLayout Spacing="4" WidthRequest="76" VerticalOptions="Start">
-                                    <Border
-                                        StrokeThickness="0"
-                                        StrokeShape="Ellipse"
-                                        WidthRequest="46"
-                                        HeightRequest="46"
-                                        Padding="0"
-                                        BackgroundColor="#12254A"
-                                        HorizontalOptions="Center"
+                                    <Button
+                                        Style="{StaticResource QuickActionCoral}"
+                                        Text="&#x26A1;"
+                                        Command="{Binding NewOutageCommand}"
                                         SemanticProperties.Description="Plan a Shut Down"
-                                        SemanticProperties.Hint="Schedule a planned Shut Down message for one or more DTCs">
-                                        <Border.Shadow>
-                                            <Shadow Brush="#12254A" Opacity="0.22" Radius="10" Offset="0,4" />
-                                        </Border.Shadow>
-                                        <Border.GestureRecognizers>
-                                            <TapGestureRecognizer Command="{Binding NewOutageCommand}" />
-                                        </Border.GestureRecognizers>
-                                        <Image Source="shutdown_icon.png" Aspect="AspectFill" WidthRequest="46" HeightRequest="46" AutomationProperties.IsInAccessibleTree="False" />
-                                    </Border>
+                                        SemanticProperties.Hint="Schedule a planned Shut Down message for one or more DTCs" />
                                     <Label Style="{StaticResource QuickActionLabel}" Text="Shut Down" MaxLines="2" LineBreakMode="WordWrap" HeightRequest="36" VerticalTextAlignment="Start" />
                                 </VerticalStackLayout>
                                 <VerticalStackLayout Spacing="4" WidthRequest="76" VerticalOptions="Start">
                                     <Button
-                                        Style="{StaticResource QuickActionBlue}"
-                                        Text="&#x1F6D1;"
+                                        Style="{StaticResource QuickActionCoral}"
+                                        Text="&#x274C;"
                                         Command="{Binding OpenShutDownsCommand}"
                                         SemanticProperties.Description="Cancel Shut Downs"
                                         SemanticProperties.Hint="See every planned Shut Down and cancel one or all of them" />
@@ -337,21 +325,27 @@
                                                         IsVisible="{Binding HasDescription}"
                                                         LineBreakMode="TailTruncation"
                                                         MaxLines="1" />
-                                                    <Border Style="{StaticResource BadgeNeutral}" IsVisible="{Binding IsInactive}">
-                                                        <Label Style="{StaticResource BadgeNeutralText}" Text="Inactive" />
-                                                    </Border>
-                                                    <!-- Reports made on the 5-minute notice: the admin clears them after seeing them -->
-                                                    <HorizontalStackLayout Spacing="8" IsVisible="{Binding HasNoticePanics}">
-                                                        <Border Style="{StaticResource BadgeDanger}">
-                                                            <Label Style="{StaticResource BadgeDangerText}" Text="{Binding NoticePanicText}" />
+                                                    <!-- Pills (bigger, easy to tap): Inactive, panic reports on the message, reports on the 5-minute notice + Clear -->
+                                                    <FlexLayout Wrap="Wrap" Direction="Row" AlignItems="Center" Margin="0,6,0,0">
+                                                        <Border Style="{StaticResource BadgeNeutral}" IsVisible="{Binding IsInactive}" Padding="12,7" Margin="0,0,8,6">
+                                                            <Label Style="{StaticResource BadgeNeutralText}" FontSize="13" Text="Inactive" />
+                                                        </Border>
+                                                        <Border Style="{StaticResource BadgeDanger}" IsVisible="{Binding HasAnnouncementPanics}" Padding="12,7" Margin="0,0,8,6">
+                                                            <Label Style="{StaticResource BadgeDangerText}" FontSize="13" Text="{Binding AnnouncementPanicText}" />
+                                                        </Border>
+                                                        <Border Style="{StaticResource BadgeDanger}" IsVisible="{Binding HasNoticePanics}" Padding="12,7" Margin="0,0,8,6">
+                                                            <Label Style="{StaticResource BadgeDangerText}" FontSize="13" Text="{Binding NoticePanicText}" />
                                                         </Border>
                                                         <Button
                                                             Style="{StaticResource LinkButtonBlue}"
                                                             Text="Clear"
                                                             Command="{Binding ClearNoticeCommand}"
-                                                            VerticalOptions="Center"
+                                                            IsVisible="{Binding HasNoticePanics}"
+                                                            HeightRequest="40"
+                                                            MinimumWidthRequest="64"
+                                                            Margin="0,0,0,6"
                                                             SemanticProperties.Hint="Removes the panic reports made on the 5-minute notice" />
-                                                    </HorizontalStackLayout>
+                                                    </FlexLayout>
                                                 </VerticalStackLayout>
                                                 <Label
                                                     Grid.Column="2"
