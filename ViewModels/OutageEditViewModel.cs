@@ -1,4 +1,4 @@
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GroupAnnouncementApp.Helpers;
 using GroupAnnouncementApp.Models;
@@ -6,22 +6,19 @@ using GroupAnnouncementApp.Services.Interfaces;
 
 namespace GroupAnnouncementApp.ViewModels;
 
-// Admin: plan an outage for one or more groups. The date, the from and to time, and when members
-// should start seeing the message (now, or later). The page opens straight away; its "Send to" section shows
-// "N groups selected" and the Groups / Communities pills that open the audience picker.
+// Admin: plan a Shut Down for one or more DTCs or Feeders. The date, the from and to time, when members should start
+// seeing the message (now, or later) and who gets it: the DTCs / Feeders are ticked right on this page.
 public partial class OutageEditViewModel : BaseViewModel
 {
     private readonly INavigationService _navigation;
     private readonly ISessionService _session;
     private readonly IOutageService _outageService;
-    private readonly IGroupAdminService _groupService;
-    private readonly IAudiencePickerService _audiencePicker;
     private readonly IToastService _toasts;
 
     private bool _isLoaded;
 
-    // The audience chosen on this page (through the picker).
-    private readonly AudienceSelection _audience;
+    // The DTCs / Feeders ticked on this page.
+    public InlineAudienceSelector Audience { get; }
 
     [ObservableProperty]
     private DateTime _outageDate = DateTime.Today.AddDays(1);
@@ -43,25 +40,6 @@ public partial class OutageEditViewModel : BaseViewModel
     [ObservableProperty]
     private TimeSpan _publishTime = new TimeSpan(9, 0, 0);
 
-    // The "Send to" section: the card text and the two pills.
-    [ObservableProperty]
-    private string _selectedCountText = "No DTCs selected";
-
-    [ObservableProperty]
-    private string _audienceCaption = "Choose DTCs or Feeders below";
-
-    [ObservableProperty]
-    private bool _isGroupsOn;
-
-    [ObservableProperty]
-    private bool _isGroupsOff = true;
-
-    [ObservableProperty]
-    private bool _isCommunitiesOn;
-
-    [ObservableProperty]
-    private bool _isCommunitiesOff = true;
-
     public bool ShowPublishLater => !PublishNow;
 
     public OutageEditViewModel(
@@ -69,16 +47,14 @@ public partial class OutageEditViewModel : BaseViewModel
         ISessionService session,
         IOutageService outageService,
         IGroupAdminService groupService,
-        IAudiencePickerService audiencePicker,
+        ICommunityService communityService,
         IToastService toasts)
     {
         _navigation = navigation;
         _session = session;
         _outageService = outageService;
-        _groupService = groupService;
-        _audiencePicker = audiencePicker;
         _toasts = toasts;
-        _audience = new AudienceSelection(groupService, audiencePicker);
+        Audience = new InlineAudienceSelector(groupService, communityService);
     }
 
     // Called by the page every time it appears.
@@ -95,35 +71,21 @@ public partial class OutageEditViewModel : BaseViewModel
             return;
         }
 
-        // The page opens at once; the audience is chosen here with the Groups / Communities pills.
-        RefreshAudience();
         _isLoaded = true;
-    }
 
-    // The Groups / Communities pills: open the picker on that tab.
-    [RelayCommand]
-    private async Task ChooseAudienceAsync(string? tab)
-    {
-        if (IsBusy || !_isLoaded)
+        try
         {
-            return;
+            string? note = await Audience.LoadAsync();
+            if (note != null)
+            {
+                ErrorMessage = note;
+            }
         }
-
-        ErrorMessage = null;
-        string? problem = await _audience.ChooseAsync(tab == "1" ? 1 : 0);
-        if (problem != null)
+        catch (Exception ex)
         {
-            ErrorMessage = problem;
+            System.Diagnostics.Debug.WriteLine("SHUT DOWN FORM LOAD ERROR: " + ex);
+            ErrorMessage = "We could not load the DTCs. Please go back and try again.";
         }
-
-        RefreshAudience();
-    }
-
-    // The "N groups selected" card: opens the picker on the tab the choice came from.
-    [RelayCommand]
-    private Task EditAudienceAsync()
-    {
-        return ChooseAudienceAsync(_audience.Kind == 1 ? "1" : "0");
     }
 
     [RelayCommand]
@@ -136,10 +98,10 @@ public partial class OutageEditViewModel : BaseViewModel
 
         ErrorMessage = null;
 
-        List<string> chosen = new List<string>(_audience.GroupIds);
+        List<string> chosen = Audience.SelectedGroupIds();
         if (chosen.Count == 0)
         {
-            ErrorMessage = "Choose who this is for: tap DTCs or Feeders.";
+            ErrorMessage = "Choose the DTCs or Feeders for this Shut Down.";
             return;
         }
 
@@ -181,15 +143,14 @@ public partial class OutageEditViewModel : BaseViewModel
                 }
                 else
                 {
-                    failed.Add(_audience.NameOf(chosen[i]) + ": " + result.ErrorMessage);
+                    failed.Add(Audience.NameOf(chosen[i]) + ": " + result.ErrorMessage);
                 }
             }
 
             if (failed.Count > 0)
             {
-                // The groups that already have the outage are dropped, so Schedule again only retries the rest.
-                _audience.RemoveGroups(done);
-                RefreshAudience();
+                // The DTCs that already have the Shut Down are dropped, so Schedule again only retries the rest.
+                Audience.RemoveDone(done);
                 ErrorMessage = string.Join("\n", failed);
                 return;
             }
@@ -207,17 +168,5 @@ public partial class OutageEditViewModel : BaseViewModel
             await _navigation.GoToAsync("..");
             _toasts.Show(chosen.Count == 1 ? "Shut Down scheduled" : "Shut Down scheduled for " + chosen.Count + " DTCs");
         }
-    }
-
-    // Shows the chosen audience on the card and lights the right pill.
-    private void RefreshAudience()
-    {
-        SelectedCountText = _audience.CountText;
-        AudienceCaption = _audience.CaptionText;
-        bool has = _audience.Count > 0;
-        IsGroupsOn = has && _audience.Kind == 0;
-        IsGroupsOff = !IsGroupsOn;
-        IsCommunitiesOn = has && _audience.Kind == 1;
-        IsCommunitiesOff = !IsCommunitiesOn;
     }
 }

@@ -67,12 +67,16 @@
 
                 <!-- Custom resolution time -->
                 <Border Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" Style="{StaticResource FieldBorder}" IsVisible="{Binding ShowCustomTime}" Margin="0,6,0,0">
-                    <Entry
-                        Placeholder="Resolution time as HH:MM, e.g. 01:15"
-                        ReturnType="Done"
-                        Text="{Binding CustomTime}"
-                        IsEnabled="{Binding IsNotBusy}"
-                        SemanticProperties.Description="Custom resolution time, hours and minutes" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Label Grid.Column="0" Style="{StaticResource Caption}" Text="Time to finish (hours : minutes)" VerticalOptions="Center" />
+                        <TimePicker
+                            Grid.Column="1"
+                            Format="HH:mm"
+                            Time="{Binding CustomTimeSpan}"
+                            IsEnabled="{Binding IsNotBusy}"
+                            SemanticProperties.Description="Custom resolution time, hours and minutes"
+                            SemanticProperties.Hint="Opens a clock to choose the hours and minutes" />
+                    </Grid>
                 </Border>
             </Grid>
 

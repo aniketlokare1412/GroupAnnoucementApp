@@ -48,7 +48,7 @@
 	<PropertyGroup Condition="'$(Configuration)' == 'Release' And $(TargetFramework.Contains('-android'))">
 		<PublishTrimmed>false</PublishTrimmed>
 		<RunAOTCompilation>false</RunAOTCompilation>
-		<AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
+		<!-- Profiled AOT (the default) precompiles the startup code: faster app start. It is left ON on purpose. -->
 		<AndroidEnableMarshalMethods>false</AndroidEnableMarshalMethods>
 		<EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
 
@@ -181,9 +181,6 @@
 		</MauiXaml>
 		<MauiXaml Update="Views\SetPasswordPage.xaml">
 			<Generator>MSBuild:Compile</Generator>
-		</MauiXaml>
-		<MauiXaml Update="Views\ShutDownsPage.xaml">
-		  <Generator>MSBuild:Compile</Generator>
 		</MauiXaml>
 		<MauiXaml Update="Views\StructurePage.xaml">
 			<Generator>MSBuild:Compile</Generator>

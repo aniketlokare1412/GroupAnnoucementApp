@@ -146,7 +146,16 @@ public partial class AnnouncementEditViewModel : BaseViewModel
     private int _timeIndex;
 
     [ObservableProperty]
-    private string _customTime = string.Empty;
+    private string _customTime = "01:00";
+
+    // The time picker (hours and minutes). It sets CustomTime ("01:15"), which the rest of the code reads.
+    [ObservableProperty]
+    private TimeSpan _customTimeSpan = new TimeSpan(1, 0, 0);
+
+    partial void OnCustomTimeSpanChanged(TimeSpan value)
+    {
+        CustomTime = string.Format("{0:00}:{1:00}", (int)value.TotalHours, value.Minutes);
+    }
 
     // False while editing an existing announcement.
     [ObservableProperty]

@@ -20,11 +20,13 @@ public partial class GroupsViewModel : BaseViewModel
     private readonly ICommunityAdminService _communityService;
 
     private List<Community> _allCommunities = new List<Community>();
+    private Dictionary<string, string> _feederMap = new Dictionary<string, string>();
     private List<SuperCommunity> _allSupers = new List<SuperCommunity>();
 
     private List<AnnouncementGroup> _allGroups = new List<AnnouncementGroup>();
     private readonly IPanicService _panicService;
     private Dictionary<string, int> _panicCounts = new Dictionary<string, int>();
+    private Dictionary<string, GroupActivity> _activity = new Dictionary<string, GroupActivity>();
     private bool _hasLoaded;
 
     // Smooth Groups tab: the group cards are rebuilt only when what they show (or the search) changed.
@@ -210,7 +212,14 @@ public partial class GroupsViewModel : BaseViewModel
                 groupIds.Add(_allGroups[i].Id);
             }
 
-            _panicCounts = await _panicService.GetLatestCountsAsync(groupIds);
+            _activity = await _panicService.GetLatestActivityAsync(groupIds);
+            Dictionary<string, int> counts = new Dictionary<string, int>();
+            foreach (KeyValuePair<string, GroupActivity> pair in _activity)
+            {
+                counts[pair.Key] = pair.Value.PanicCount;
+            }
+
+            _panicCounts = counts;
             await LoadCommunityDataAsync();
             _hasLoaded = true;
 
@@ -278,6 +287,8 @@ public partial class GroupsViewModel : BaseViewModel
         {
             _allSupers = supers.Value;
         }
+
+        _feederMap = FeederLabel.BuildMap(_allCommunities, _allSupers);
 
         if (Mode != 0)
         {
@@ -604,9 +615,13 @@ public partial class GroupsViewModel : BaseViewModel
         List<AnnouncementGroup> matching = new List<AnnouncementGroup>();
         System.Text.StringBuilder signature = new System.Text.StringBuilder();
         signature.Append(term);
-        // DTCs with panic reports come first (most reports first); the rest keep their A to Z order.
+        // The DTCs with the latest updates come first: panic reports (most first), then the newest message; the rest keep A to Z.
         List<AnnouncementGroup> ordered = new List<AnnouncementGroup>(_allGroups);
-        ordered = ordered.OrderByDescending(g => _panicCounts.TryGetValue(g.Id, out int reports) ? reports : 0).ToList();
+        ordered = ordered
+            .OrderByDescending(g => _panicCounts.TryGetValue(g.Id, out int reports) && reports > 0)
+            .ThenByDescending(g => _panicCounts.TryGetValue(g.Id, out int reportCount) ? reportCount : 0)
+            .ThenByDescending(g => _activity.TryGetValue(g.Id, out GroupActivity? activity) ? activity.LastPostedAt : DateTimeOffset.MinValue)
+            .ToList();
 
         for (int i = 0; i < ordered.Count; i++)
         {
@@ -641,7 +656,7 @@ public partial class GroupsViewModel : BaseViewModel
             for (int i = 0; i < matching.Count; i++)
             {
                 AnnouncementGroup group = matching[i];
-                cards.Add(GroupListItem.FromGroup(group, OpenAnnouncementsAsync, OpenMembersAsync, EditAsync, ChangeActiveAsync, _panicCounts.TryGetValue(group.Id, out int panics) ? panics : 0));
+                cards.Add(GroupListItem.FromGroup(group, OpenAnnouncementsAsync, OpenMembersAsync, EditAsync, ChangeActiveAsync, _panicCounts.TryGetValue(group.Id, out int panics) ? panics : 0, FeederLabel.Get(_feederMap, group.Id)));
             }
 
             Groups.ReplaceAll(cards);

@@ -139,7 +139,7 @@
                                                     <Label Style="{StaticResource BadgeDangerText}" Text="Deleted" />
                                                 </Border>
                                                 <Border Style="{StaticResource BadgeViolet}" IsVisible="{Binding IsByOtherAdmin}">
-                                                    <Label Style="{StaticResource BadgeVioletText}" Text="Another admin" />
+                                                    <Label Style="{StaticResource BadgeVioletText}" Text="{Binding OtherAdminText}" />
                                                 </Border>
                                             </HorizontalStackLayout>
 
