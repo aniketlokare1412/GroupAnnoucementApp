@@ -83,12 +83,13 @@ public sealed class GroupListItem
         Func<GroupListItem, Task> onMembers,
         Func<GroupListItem, Task> onEdit,
         Func<GroupListItem, Task> onToggleActive,
-        int panicCount = 0)
+        int panicCount = 0,
+        string feeder = "")
     {
         GroupListItem item = new GroupListItem();
         item.Id = group.Id;
         item.Name = group.Name;
-        item.Description = GroupText.WithNumber(group, panicCount);
+        item.Description = GroupText.WithNumber(group, panicCount, feeder);
         item.IsActive = group.IsActive;
         item.Initials = InitialsHelper.From(group.Name);
         item.OpenCommand = new AsyncRelayCommand(() => onOpen(item));

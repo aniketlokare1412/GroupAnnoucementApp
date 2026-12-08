@@ -20,6 +20,7 @@ public partial class GroupsViewModel : BaseViewModel
     private readonly ICommunityAdminService _communityService;
 
     private List<Community> _allCommunities = new List<Community>();
+    private Dictionary<string, string> _feederMap = new Dictionary<string, string>();
     private List<SuperCommunity> _allSupers = new List<SuperCommunity>();
 
     private List<AnnouncementGroup> _allGroups = new List<AnnouncementGroup>();
@@ -286,6 +287,8 @@ public partial class GroupsViewModel : BaseViewModel
         {
             _allSupers = supers.Value;
         }
+
+        _feederMap = FeederLabel.BuildMap(_allCommunities, _allSupers);
 
         if (Mode != 0)
         {
@@ -653,7 +656,7 @@ public partial class GroupsViewModel : BaseViewModel
             for (int i = 0; i < matching.Count; i++)
             {
                 AnnouncementGroup group = matching[i];
-                cards.Add(GroupListItem.FromGroup(group, OpenAnnouncementsAsync, OpenMembersAsync, EditAsync, ChangeActiveAsync, _panicCounts.TryGetValue(group.Id, out int panics) ? panics : 0));
+                cards.Add(GroupListItem.FromGroup(group, OpenAnnouncementsAsync, OpenMembersAsync, EditAsync, ChangeActiveAsync, _panicCounts.TryGetValue(group.Id, out int panics) ? panics : 0, FeederLabel.Get(_feederMap, group.Id)));
             }
 
             Groups.ReplaceAll(cards);

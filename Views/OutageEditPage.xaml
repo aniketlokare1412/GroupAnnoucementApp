@@ -9,7 +9,7 @@
     x:DataType="vm:OutageEditViewModel"
     Title="Plan a Shut Down">
 
-    <!-- Admin: date, from and to time, when members start seeing the message, and the groups. -->
+    <!-- Admin: date, from and to time, when members start seeing the message, and the DTCs / Feeders. -->
     <Grid RowDefinitions="*,Auto">
 
         <ScrollView Grid.Row="0">
@@ -54,57 +54,89 @@
                     <Label Style="{StaticResource Caption}" Text="Members see it until the Shut Down is over, then the regular message returns." />
                 </VerticalStackLayout>
 
-                <VerticalStackLayout Spacing="10">
+                <!-- Who gets it: the DTCs / Feeders are ticked right here (no second screen). -->
+                <VerticalStackLayout Spacing="10" BindingContext="{Binding Audience}" x:DataType="vm:InlineAudienceSelector">
                     <Label Style="{StaticResource FieldLabel}" Text="Send to" />
-
-                    <!-- Who gets it. The card shows the choice; the pills open the picker on that tab.
-                         Going back from the picker keeps the old choice. -->
-                    <Border
-                        Style="{StaticResource RowCard}"
-                        SemanticProperties.Description="{Binding SelectedCountText}"
-                        SemanticProperties.Hint="Opens the list to change who gets this">
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer Command="{Binding EditAudienceCommand}" />
-                        </Border.GestureRecognizers>
-                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
-                            <Border Grid.Column="0" Style="{StaticResource IconTileCyan}" VerticalOptions="Center">
-                                <Label Style="{StaticResource IconOnCyan}" AutomationProperties.IsInAccessibleTree="False" Text="{x:Static h:Icons.Group}" />
-                            </Border>
-                            <VerticalStackLayout Grid.Column="1" Spacing="0" VerticalOptions="Center">
-                                <Label Style="{StaticResource CardTitle}" Text="{Binding SelectedCountText}" />
-                                <Label Style="{StaticResource Caption}" Text="{Binding AudienceCaption}" LineBreakMode="TailTruncation" MaxLines="1" />
-                            </VerticalStackLayout>
-                            <Label Grid.Column="2" Style="{StaticResource IconMuted}" VerticalOptions="Center" AutomationProperties.IsInAccessibleTree="False" Text="{x:Static h:Icons.ChevronRight}" />
-                        </Grid>
-                    </Border>
+                    <Label Style="{StaticResource CardTitle}" Text="{Binding SummaryText}" />
 
                     <HorizontalStackLayout Spacing="8" HorizontalOptions="Center">
-
-                    <Grid SemanticProperties.Description="DTCs" SemanticProperties.Hint="Choose single DTCs">
-                        <Grid.GestureRecognizers>
-                            <TapGestureRecognizer Command="{Binding ChooseAudienceCommand}" CommandParameter="0" />
-                        </Grid.GestureRecognizers>
-                        <Border Style="{StaticResource GroupPill}" IsVisible="{Binding IsGroupsOff}">
-                            <Label Style="{StaticResource GroupPillText}" Text="DTCs" />
-                        </Border>
-                        <Border Style="{StaticResource GroupPillOnBlue}" IsVisible="{Binding IsGroupsOn}">
-                            <Label Style="{StaticResource GroupPillTextOnBlue}" Text="DTCs" />
-                        </Border>
-                    </Grid>
-
-                    <Grid SemanticProperties.Description="Feeders" SemanticProperties.Hint="Choose a Feeder; all its AB Switches are ticked and you can untick any">
-                        <Grid.GestureRecognizers>
-                            <TapGestureRecognizer Command="{Binding ChooseAudienceCommand}" CommandParameter="1" />
-                        </Grid.GestureRecognizers>
-                        <Border Style="{StaticResource GroupPill}" IsVisible="{Binding IsCommunitiesOff}">
-                            <Label Style="{StaticResource GroupPillText}" Text="Feeders" />
-                        </Border>
-                        <Border Style="{StaticResource GroupPillOnViolet}" IsVisible="{Binding IsCommunitiesOn}">
-                            <Label Style="{StaticResource GroupPillTextOnViolet}" Text="Feeders" />
-                        </Border>
-                    </Grid>
-
+                        <Grid SemanticProperties.Description="DTCs" SemanticProperties.Hint="Tick single DTCs">
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding ShowDtcsCommand}" />
+                            </Grid.GestureRecognizers>
+                            <Border Style="{StaticResource GroupPill}" IsVisible="{Binding IsDtcsOff}">
+                                <Label Style="{StaticResource GroupPillText}" Text="DTCs" />
+                            </Border>
+                            <Border Style="{StaticResource GroupPillOnBlue}" IsVisible="{Binding IsDtcsOn}">
+                                <Label Style="{StaticResource GroupPillTextOnBlue}" Text="DTCs" />
+                            </Border>
+                        </Grid>
+                        <Grid SemanticProperties.Description="Feeders" SemanticProperties.Hint="Tick a Feeder to include all its DTCs">
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding ShowFeedersCommand}" />
+                            </Grid.GestureRecognizers>
+                            <Border Style="{StaticResource GroupPill}" IsVisible="{Binding IsFeedersOff}">
+                                <Label Style="{StaticResource GroupPillText}" Text="Feeders" />
+                            </Border>
+                            <Border Style="{StaticResource GroupPillOnViolet}" IsVisible="{Binding IsFeedersOn}">
+                                <Label Style="{StaticResource GroupPillTextOnViolet}" Text="Feeders" />
+                            </Border>
+                        </Grid>
                     </HorizontalStackLayout>
+
+                    <!-- DTCs tab -->
+                    <VerticalStackLayout Spacing="8" IsVisible="{Binding IsDtcsOn}">
+                        <Border Style="{StaticResource FieldBorder}">
+                            <Entry Placeholder="Search DTCs by name or number" Text="{Binding SearchText}" ReturnType="Search" SemanticProperties.Description="Search DTCs" />
+                        </Border>
+                        <HorizontalStackLayout Spacing="16">
+                            <Button Style="{StaticResource LinkButtonBlue}" Text="Select shown" Command="{Binding SelectShownCommand}" />
+                            <Button Style="{StaticResource LinkButtonBlue}" Text="Clear" Command="{Binding ClearAllCommand}" />
+                        </HorizontalStackLayout>
+                        <Border Style="{StaticResource FieldBorder}" Padding="0">
+                            <CollectionView ItemsSource="{Binding DtcRows}" SelectionMode="None" HeightRequest="300">
+                                <CollectionView.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:AbSwitchPickItem">
+                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Padding="12,8" SemanticProperties.Description="{Binding RowLabel}">
+                                        <Grid.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding ToggleCommand}" />
+                                        </Grid.GestureRecognizers>
+                                        <CheckBox Grid.Column="0" IsChecked="{Binding IsOn, Mode=OneWay}" InputTransparent="True" VerticalOptions="Center" />
+                                        <VerticalStackLayout Grid.Column="1" Spacing="0" VerticalOptions="Center">
+                                            <Label Style="{StaticResource CardTitle}" Text="{Binding Name}" LineBreakMode="TailTruncation" MaxLines="1" />
+                                            <Label Style="{StaticResource Caption}" Text="{Binding DetailText}" LineBreakMode="TailTruncation" MaxLines="1" />
+                                        </VerticalStackLayout>
+                                    </Grid>
+                                </DataTemplate>
+                                </CollectionView.ItemTemplate>
+                            </CollectionView>
+                        </Border>
+                        <Label Style="{StaticResource Caption}" Text="No DTCs found." IsVisible="{Binding HasNoDtcRows}" />
+                    </VerticalStackLayout>
+
+                    <!-- Feeders tab: a ticked Feeder includes all its active DTCs -->
+                    <VerticalStackLayout Spacing="8" IsVisible="{Binding IsFeedersOn}">
+                        <Label Style="{StaticResource Caption}" Text="Tick a Feeder: the Shut Down goes to all its DTCs." />
+                        <Border Style="{StaticResource FieldBorder}" Padding="0">
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding FeederRows}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:AbSwitchPickItem">
+                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Padding="12,8" SemanticProperties.Description="{Binding RowLabel}">
+                                        <Grid.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding ToggleCommand}" />
+                                        </Grid.GestureRecognizers>
+                                        <CheckBox Grid.Column="0" IsChecked="{Binding IsOn, Mode=OneWay}" InputTransparent="True" VerticalOptions="Center" />
+                                        <VerticalStackLayout Grid.Column="1" Spacing="0" VerticalOptions="Center">
+                                            <Label Style="{StaticResource CardTitle}" Text="{Binding Name}" LineBreakMode="TailTruncation" MaxLines="1" />
+                                            <Label Style="{StaticResource Caption}" Text="{Binding DetailText}" LineBreakMode="TailTruncation" MaxLines="1" />
+                                        </VerticalStackLayout>
+                                    </Grid>
+                                </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </Border>
+                        <Label Style="{StaticResource Caption}" Text="No Feeder has an active DTC yet." IsVisible="{Binding HasNoFeeders}" />
+                    </VerticalStackLayout>
                 </VerticalStackLayout>
 
             </VerticalStackLayout>

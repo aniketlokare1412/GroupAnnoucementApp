@@ -32,6 +32,16 @@ public partial class AbSwitchPickItem : ObservableObject
         IsOn = !IsOn;
     }
 
+    // A plain tick row (a DTC or a Feeder in the Shut Down form).
+    public static AbSwitchPickItem Create(string id, string name, string detail)
+    {
+        AbSwitchPickItem item = new AbSwitchPickItem();
+        item.Id = id;
+        item.Name = name;
+        item.DetailText = detail;
+        return item;
+    }
+
     public static AbSwitchPickItem FromCommunity(Community community)
     {
         AbSwitchPickItem item = new AbSwitchPickItem();

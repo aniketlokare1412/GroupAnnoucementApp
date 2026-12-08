@@ -140,13 +140,39 @@ public class MembershipAdminService : IMembershipAdminService
                 return OperationResult<int>.Fail("The selected users can no longer be added. Please refresh the list.");
             }
 
+            // A phone number (a regular user) can be in only one DTC: users who are already in another DTC are skipped.
+            int skipped = 0;
             for (int i = 0; i < toAdd.Count; i++)
             {
+                List<string> theirGroups = await _userGroups.GetIdsAsync(toAdd[i]);
+                bool inAnother = false;
+                for (int j = 0; j < theirGroups.Count; j++)
+                {
+                    if (theirGroups[j] != groupId)
+                    {
+                        inAnother = true;
+                        break;
+                    }
+                }
+
+                if (inAnother)
+                {
+                    skipped++;
+                    continue;
+                }
+
                 await ServiceHelper.WithTimeoutAsync(_membershipRepository.AddAsync(groupId, toAdd[i], adminUid));
 
                 // Phase 2: the member's own list of group ids (what the member's Home listens to).
                 await _userGroups.AddAsync(toAdd[i], groupId);
                 added++;
+            }
+
+            if (added == 0 && skipped > 0)
+            {
+                return OperationResult<int>.Fail(skipped == 1
+                    ? "This user is already in another DTC. A phone number can be in only one DTC."
+                    : "These users are already in another DTC. A phone number can be in only one DTC.");
             }
 
             return OperationResult<int>.Success(added);

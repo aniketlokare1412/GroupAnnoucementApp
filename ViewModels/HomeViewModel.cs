@@ -34,6 +34,7 @@ public partial class HomeViewModel : BaseViewModel
 
     // The community structure: admin counts and the member headings above the announcements.
     private CommunityDirectory? _directory;
+    private Dictionary<string, string> _feederMap = new Dictionary<string, string>();
     private DateTime _directoryLoadedUtc = DateTime.MinValue;
 
     // The communities and super communities (headings) rarely change, so they are re-read this often
@@ -757,6 +758,7 @@ public partial class HomeViewModel : BaseViewModel
         {
             CommunitiesCountText = communitiesResult.Value.Communities.Count.ToString();
             SuperCommunitiesCountText = communitiesResult.Value.SuperCommunities.Count.ToString();
+            _feederMap = FeederLabel.BuildMap(communitiesResult.Value.Communities, communitiesResult.Value.SuperCommunities);
         }
         else
         {
@@ -830,7 +832,7 @@ public partial class HomeViewModel : BaseViewModel
         List<HomeGroupItem> cards = new List<HomeGroupItem>();
         for (int i = 0; i < shown; i++)
         {
-            cards.Add(HomeGroupItem.FromGroup(ordered[i], OpenAnnouncementsAsync, panicCounts.TryGetValue(ordered[i].Id, out int panics) ? panics : 0, noticeCounts.TryGetValue(ordered[i].Id, out int notices) ? notices : 0, ClearNoticeAsync));
+            cards.Add(HomeGroupItem.FromGroup(ordered[i], OpenAnnouncementsAsync, panicCounts.TryGetValue(ordered[i].Id, out int panics) ? panics : 0, noticeCounts.TryGetValue(ordered[i].Id, out int notices) ? notices : 0, ClearNoticeAsync, FeederLabel.Get(_feederMap, ordered[i].Id)));
         }
 
         AdminGroups.ReplaceAll(cards);

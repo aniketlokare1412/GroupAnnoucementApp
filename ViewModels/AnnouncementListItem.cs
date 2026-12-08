@@ -45,6 +45,9 @@ public sealed class AnnouncementListItem : ObservableObject
     // Admin view only: someone else's post. It has no edit / delete icons, and this chip says why.
     public bool IsByOtherAdmin { get; private set; }
 
+    // The chip text for a message posted by another admin: that admin's name ("Another admin" for old messages without one).
+    public string OtherAdminText { get; private set; } = "Another admin";
+
     public ICommand? EditCommand { get; private set; }
     public ICommand? DeleteCommand { get; private set; }
 
@@ -167,6 +170,10 @@ public sealed class AnnouncementListItem : ObservableObject
         item.ConfigureAttachment(announcement.GroupId, announcement.Id, announcement, attachments);
         item.IsMine = !string.IsNullOrEmpty(currentUid) && announcement.CreatedBy == currentUid;
         item.IsByOtherAdmin = isAdminView && !item.IsMine;
+        if (!string.IsNullOrWhiteSpace(announcement.CreatedByName) && !NameHelper.LooksLikePhone(announcement.CreatedByName))
+        {
+            item.OtherAdminText = announcement.CreatedByName.Trim();
+        }
         item.EditCommand = new AsyncRelayCommand(() => onEdit(item));
         item.DeleteCommand = new AsyncRelayCommand(() => onDelete(item));
 

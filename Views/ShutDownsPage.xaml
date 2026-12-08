@@ -17,15 +17,52 @@
                 <Label Style="{StaticResource ErrorBannerText}" Text="{Binding ErrorMessage}" />
             </Border>
 
-            <VerticalStackLayout Grid.Row="1" Spacing="8" Padding="16,12,16,0" IsVisible="{Binding HasItems}">
-                <Label Style="{StaticResource Caption}" Text="{Binding SummaryText}" />
+            <VerticalStackLayout Grid.Row="1" Spacing="8" Padding="16,12,16,0">
+                <!-- Tabs: only what has a planned Shut Down is listed under each -->
+                <HorizontalStackLayout Spacing="8" HorizontalOptions="Center">
+                    <Grid SemanticProperties.Description="DTCs">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ShowDtcsCommand}" />
+                        </Grid.GestureRecognizers>
+                        <Border Style="{StaticResource GroupPill}" IsVisible="{Binding IsDtcsOff}">
+                            <Label Style="{StaticResource GroupPillText}" Text="DTCs" />
+                        </Border>
+                        <Border Style="{StaticResource GroupPillOnBlue}" IsVisible="{Binding IsDtcsOn}">
+                            <Label Style="{StaticResource GroupPillTextOnBlue}" Text="DTCs" />
+                        </Border>
+                    </Grid>
+                    <Grid SemanticProperties.Description="AB Switches">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ShowAbSwitchesCommand}" />
+                        </Grid.GestureRecognizers>
+                        <Border Style="{StaticResource GroupPill}" IsVisible="{Binding IsAbSwitchesOff}">
+                            <Label Style="{StaticResource GroupPillText}" Text="AB Switches" />
+                        </Border>
+                        <Border Style="{StaticResource GroupPillOnBlue}" IsVisible="{Binding IsAbSwitchesOn}">
+                            <Label Style="{StaticResource GroupPillTextOnBlue}" Text="AB Switches" />
+                        </Border>
+                    </Grid>
+                    <Grid SemanticProperties.Description="Feeders">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ShowFeedersCommand}" />
+                        </Grid.GestureRecognizers>
+                        <Border Style="{StaticResource GroupPill}" IsVisible="{Binding IsFeedersOff}">
+                            <Label Style="{StaticResource GroupPillText}" Text="Feeders" />
+                        </Border>
+                        <Border Style="{StaticResource GroupPillOnViolet}" IsVisible="{Binding IsFeedersOn}">
+                            <Label Style="{StaticResource GroupPillTextOnViolet}" Text="Feeders" />
+                        </Border>
+                    </Grid>
+                </HorizontalStackLayout>
+                <Label Style="{StaticResource Caption}" Text="{Binding SummaryText}" HorizontalOptions="Center" />
                 <Button
                     Style="{StaticResource PillDangerSolid}"
                     Text="Cancel all Shut Downs"
                     Command="{Binding CancelAllCommand}"
                     IsEnabled="{Binding IsNotBusy}"
+                    IsVisible="{Binding HasItems}"
                     HorizontalOptions="Fill"
-                    SemanticProperties.Hint="Cancels the planned Shut Down of every DTC in this list" />
+                    SemanticProperties.Hint="Cancels every planned Shut Down of every DTC" />
                 <Label Style="{StaticResource Caption}" Text="{Binding ProgressText}" HorizontalOptions="Center" />
             </VerticalStackLayout>
 
@@ -42,9 +79,9 @@
                                 <Border Style="{StaticResource RowCard}">
                                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                                         <VerticalStackLayout Grid.Column="0" Spacing="2" VerticalOptions="Center">
-                                            <Label Style="{StaticResource CardTitle}" Text="{Binding DtcName}" LineBreakMode="TailTruncation" MaxLines="1" />
+                                            <Label Style="{StaticResource CardTitle}" Text="{Binding Title}" LineBreakMode="TailTruncation" MaxLines="1" />
                                             <Label Style="{StaticResource Caption}" Text="{Binding WhenText}" />
-                                            <Label Style="{StaticResource Caption}" Text="{Binding ShownText}" />
+                                            <Label Style="{StaticResource Caption}" Text="{Binding DetailText}" />
                                         </VerticalStackLayout>
                                         <Button
                                             Grid.Column="1"

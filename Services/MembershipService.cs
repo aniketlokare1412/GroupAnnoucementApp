@@ -203,6 +203,16 @@ public class MembershipService : IMembershipService
                 return OperationResult.Fail("You are already a member of this DTC.");
             }
 
+            // A phone number (a regular user) can be in only one DTC.
+            List<string> mine = await _userGroups.GetIdsAsync(uid);
+            for (int i = 0; i < mine.Count; i++)
+            {
+                if (mine[i] != groupId && ContainsGroup(active, mine[i]))
+                {
+                    return OperationResult.Fail("You are already in another DTC. A phone number can be in only one DTC. Leave your current DTC first.");
+                }
+            }
+
             await ServiceHelper.WithTimeoutAsync(_membershipRepository.AddAsync(groupId, uid, uid));
             await UpdateGroupIdsAsync(() => _userGroups.AddAsync(uid, groupId), uid, groupId, true);
             return OperationResult.Success();

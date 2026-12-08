@@ -65,13 +65,13 @@ public sealed class HomeGroupItem
         get { return "Announcements for " + Name; }
     }
 
-    public static HomeGroupItem FromGroup(AnnouncementGroup group, Func<HomeGroupItem, Task> onOpen, int panicCount = 0, int noticePanicCount = 0, Func<HomeGroupItem, Task>? onClearNotice = null)
+    public static HomeGroupItem FromGroup(AnnouncementGroup group, Func<HomeGroupItem, Task> onOpen, int panicCount = 0, int noticePanicCount = 0, Func<HomeGroupItem, Task>? onClearNotice = null, string feeder = "")
     {
         HomeGroupItem item = new HomeGroupItem();
         item.Id = group.Id;
         item.Name = group.Name;
         // The panic numbers are pills now, not part of the line of text.
-        item.Description = GroupText.WithNumber(group, 0);
+        item.Description = GroupText.WithNumber(group, 0, feeder);
         item.AnnouncementPanicCount = Math.Max(0, panicCount - noticePanicCount);
         item.IsActive = group.IsActive;
         item.Initials = InitialsHelper.From(group.Name);
